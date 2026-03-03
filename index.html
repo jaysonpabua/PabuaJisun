@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Theology & Geography Quiz</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #141e30, #243b55);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    color: white;
+}
+
+.quiz-box {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(15px);
+    padding: 30px;
+    width: 420px;
+    border-radius: 20px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+    text-align: center;
+}
+
+h2 {
+    margin-bottom: 10px;
+}
+
+.progress-container {
+    background: rgba(255,255,255,0.2);
+    height: 8px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: #00f2fe;
+    border-radius: 10px;
+    transition: width 0.4s ease;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    margin: 6px 0;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.option {
+    background: rgba(255,255,255,0.15);
+    color: white;
+}
+
+.option:hover {
+    background: #00c6ff;
+}
+
+.correct {
+    background: #28a745 !important;
+}
+
+.wrong {
+    background: #dc3545 !important;
+}
+
+#nextBtn {
+    background: #00f2fe;
+    color: black;
+}
+
+#score {
+    margin-top: 10px;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="quiz-box">
+    <h2>📖🌍 Theology & Geography Quiz 🌍📖</h2>
+
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div id="question"></div>
+    <div id="answers"></div>
+
+    <button id="nextBtn">Next</button>
+    <div id="score"></div>
+</div>
+
+<script>
+
+// 10 QUESTIONS (5 THEOLOGY + 5 GEOGRAPHY)
+
+const quizData = [
+
+    // THEOLOGY
+    {question:"Who built the ark according to the Bible?",
+     options:["Moses","Noah","Abraham","David"], answer:"Noah"},
+
+    {question:"Where was Jesus born?",
+     options:["Nazareth","Bethlehem","Jerusalem","Rome"], answer:"Bethlehem"},
+
+    {question:"Who led the Israelites out of Egypt?",
+     options:["Peter","Paul","Moses","Joshua"], answer:"Moses"},
+
+    {question:"What is the first book of the Bible?",
+     options:["Genesis","Exodus","Matthew","Psalms"], answer:"Genesis"},
+
+    {question:"How many books are in the New Testament?",
+     options:["27","39","66","12"], answer:"27"},
+
+    // GEOGRAPHY
+    {question:"What is the largest continent in the world?",
+     options:["Africa","Asia","Europe","Australia"], answer:"Asia"},
+
+    {question:"What is the capital of France?",
+     options:["Rome","Madrid","Paris","Berlin"], answer:"Paris"},
+
+    {question:"Mount Everest is located in which mountain range?",
+     options:["Alps","Andes","Himalayas","Rocky Mountains"], answer:"Himalayas"},
+
+    {question:"Which ocean is the largest?",
+     options:["Atlantic","Indian","Arctic","Pacific"], answer:"Pacific"},
+
+    {question:"Which country has the largest population?",
+     options:["USA","India","China","Brazil"], answer:"India"}
+];
+
+let current = 0;
+let score = 0;
+let shuffled = [];
+
+function shuffleQuestions(){
+    shuffled = [...quizData];
+    shuffled.sort(() => Math.random() - 0.5);
+}
+
+function loadQuestion(){
+    const q = shuffled[current];
+    document.getElementById("question").innerHTML = <h3>${q.question}</h3>;
+    
+    const answers = document.getElementById("answers");
+    answers.innerHTML = "";
+
+    q.options.forEach(option => {
+        const btn = document.createElement("button");
+        btn.textContent = option;
+        btn.classList.add("option");
+        btn.onclick = () => checkAnswer(btn, option);
+        answers.appendChild(btn);
+    });
+
+    updateProgress();
+}
+
+function checkAnswer(button, selected){
+    const correct = shuffled[current].answer;
+    const buttons = document.querySelectorAll(".option");
+
+    buttons.forEach(btn => btn.disabled = true);
+
+    if(selected === correct){
+        button.classList.add("correct");
+        score++;
+    } else {
+        button.classList.add("wrong");
+        buttons.forEach(btn=>{
+            if(btn.textContent === correct){
+                btn.classList.add("correct");
+            }
+        });
+    }
+}
+
+document.getElementById("nextBtn").onclick = function(){
+    current++;
+    if(current < shuffled.length){
+        loadQuestion();
+    } else {
+        showResult();
+    }
+}
+
+function showResult(){
+    document.querySelector(".quiz-box").innerHTML = `
+        <h2>✨ Quiz Finished ✨</h2>
+        <h3>Your Score: ${score}/${shuffled.length}</h3>
+        <button onclick="restartQuiz()">Restart</button>
+    `;
+}
+
+function restartQuiz(){
+    current = 0;
+    score = 0;
+    shuffleQuestions();
+    location.reload();
+}
+
+function updateProgress(){
+    const percent = (current / shuffled.length) * 100;
+    document.getElementById("progressBar").style.width = percent + "%";
+}
+
+shuffleQuestions();
+loadQuestion();
+
+</script>
+
+</body>
+</html>
